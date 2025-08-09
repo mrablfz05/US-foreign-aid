@@ -136,7 +136,67 @@ Max:       27,513,750,000
 - Train ML models for prediction (e.g., regression, time series forecasting)
 - Visualize trends and model outputs
 
+
 ---
+
+# 📈 Visual EDA Report
+
+This section summarizes key visual insights from exploratory data analysis of the US Foreign Aid dataset. The visualizations reveal trends, patterns, and distributions across time, regions, countries, and categories.
+
+---
+
+## Aid Distribution Over Time by Region
+
+- Aid amounts vary significantly across regions, with some regions receiving steadily increasing funds over the decades.
+- Notable peaks and drops correspond to historical geopolitical events and funding priorities.
+- South and Central Asia, Sub-Saharan Africa, and Middle East regions typically receive the largest aid amounts.
+
+---
+
+## Top Countries by Total Aid
+
+- A small set of countries consistently receive the majority of US foreign aid.
+- The top 10 countries accumulate a disproportionate share of total aid, highlighting focused funding strategies.
+- This distribution suggests prioritization by geopolitical and strategic interests.
+
+---
+
+## Aid by International Category
+
+- Categories such as Health, Education, and Economic Development dominate aid allocation.
+- The “Other” category is excluded to focus on meaningful sector-specific funding trends.
+- Animated views across fiscal years reveal shifts in sector priorities over time.
+
+---
+
+## Aid Amount vs. Fiscal Year by Region (Scatter Plot)
+
+- Visualizing aid magnitude over time by region shows growth trends and funding volatility.
+- The size of points indicates relative scale, highlighting regions with large aid fluctuations.
+- This aids in identifying outliers and years with unusual funding activity.
+
+---
+
+## Geospatial Distribution (Choropleth Map)
+
+- Mapping aid by country provides spatial context to funding allocations.
+- Certain countries show consistent high aid reception, aligned with diplomatic or developmental priorities.
+- Geographic clusters of aid distribution correspond with regional focus areas.
+
+---
+
+## Summary
+
+These visual insights complement the statistical EDA by offering intuitive, graphical perspectives on:
+
+- Temporal trends in foreign aid allocation  
+- Regional and country-level funding patterns  
+- Sectoral shifts and strategic priorities  
+
+Together, they inform further analysis and modeling of US foreign aid dynamics.
+
+---
+
 
 📌 **Maintained by [@mrablfz05](https://github.com/mrablfz05)**
 📁 **Repository:** [US Foreign Aid on GitHub](https://github.com/mrablfz05/US-foreign-aid)
