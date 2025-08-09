@@ -349,8 +349,12 @@ fig = px.treemap(us_foreign,
 fig.show()
 
 # %%
+
 import pandas as pd
 import plotly.express as px
+# import os
+# print("Saving HTML to:", os.getcwd())
+# fig.write_html("D:/udemy/resources/projects/us_foreign_aid/plots/Top 5 Countries by US Foreign Aid (1946–2025, Every 2 Years).html")
 
 df_countries = us_foreign[us_foreign['Country Name'].str.lower() != 'world'].dropna(subset=['Country Name', 'Fiscal Year'])
 df_countries = df_countries[['Fiscal Year', 'Country Name', 'Current Dollar Amount']]
@@ -386,6 +390,11 @@ fig.show()
 
 
 # %%
+import os
+# print("Saving HTML to:", os.getcwd())
+# fig.write_html("D:/udemy/resources/projects/us_foreign_aid/plots/Top Regions by US Foreign Aid (1946–2025, Every 2 Years).html")
+
+
 df_regions = us_foreign[
     (us_foreign['Country Name'].str.lower() != 'world') &
     us_foreign['Region Name'].notna()
@@ -422,12 +431,14 @@ fig.layout.updatemenus[0].buttons[0].args[1]['transition']['duration'] = 2000
 fig.show()
 
 # %%
-print(us_foreign.columns.tolist())
-
-# %%
 us_foreign["International Category Name"].unique()
 
 # %%
+
+# import os
+# print("Saving HTML to:", os.getcwd())
+# fig.write_html("D:/udemy/resources/projects/us_foreign_aid/plots/US Foreign Aid (Excluding Other) (1946–2025, Every 2 Years).html")
+
 classification_col = 'International Category Name'
 
 df_class = us_foreign[
@@ -463,10 +474,95 @@ fig = px.bar(
 
 fig.layout.updatemenus[0].buttons[0].args[1]['frame']['duration'] = 700
 fig.layout.updatemenus[0].buttons[0].args[1]['transition']['duration'] = 2000
+fig.show()
+
+# %%
+df = us_foreign[
+    (us_foreign['Country Name'].str.lower() != 'world') &
+    us_foreign['Fiscal Year'].notna() &
+    us_foreign['Current Dollar Amount'].notna()
+]
+
+df['Fiscal Year'] = pd.to_numeric(df['Fiscal Year'], errors='coerce')
+df = df.dropna(subset=['Fiscal Year'])
+df['Fiscal Year'] = df['Fiscal Year'].astype(int)
+
+df_grouped = df.groupby(['Fiscal Year', 'Country Name'])['Current Dollar Amount'].sum().reset_index()
+
+df_grouped['Aid Magnitude'] = df_grouped['Current Dollar Amount'].abs()
+
+df_grouped['Aid Type'] = df_grouped['Current Dollar Amount'].apply(
+    lambda x: 'Aid Given' if x > 0 else 'Funds Returned'
+)
+
+fig = px.scatter(
+    df_grouped,
+    x="Fiscal Year",
+    y="Current Dollar Amount",
+    color="Aid Type",
+    size="Aid Magnitude",
+    hover_name="Country Name",
+    title="US Foreign Aid Over Time by Country",
+    labels={
+        "Current Dollar Amount": "Aid Amount (USD)",
+        "Fiscal Year": "Year"
+    },
+    height=700
+)
+
+fig.update_layout(
+    xaxis=dict(dtick=2),
+    hovermode="closest"
+)
 
 fig.show()
 
 # %%
-print(us_foreign.columns.tolist())
+df_region = df.groupby(['Region Name', 'Fiscal Year'])['Current Dollar Amount'].sum().reset_index()
+
+df_region['Aid Magnitude'] = df_region['Current Dollar Amount'].abs()
+
+fig = px.scatter(
+    df_region,
+    x="Fiscal Year",
+    y="Current Dollar Amount",
+    color="Region Name",
+    size="Aid Magnitude",
+    title="Aid by Region Over Time",
+    height=700
+)
+fig.show()
+
+
+# %%
+df_cat = df.groupby(['International Category Name', 'Fiscal Year']).agg({
+    'Current Dollar Amount': 'sum',
+    'Activity ID': 'nunique'
+}).reset_index()
+
+df_cat['Current Dollar Amount (B)'] = df_cat['Current Dollar Amount'] / 1e9
+
+fig = px.scatter(
+    df_cat,
+    x="Fiscal Year", y="Current Dollar Amount (B)",
+    size="Activity ID", color="International Category Name",
+    hover_name="International Category Name",
+    title="Aid Categories Over Time",
+    height=700
+)
+fig.show()
+
+
+# %% [markdown]
+# <h1 style="color: #ffc; text-align: center; font-size: 3em">***Done Data Explority***</h1>
+
+# %%
+import pickle
+
+with open('D:/udemy/resources/projects/us_foreign_aid/data/processed/us_foreign.pkl', 'wb') as f:
+    pickle.dump(us_foreign, f)
+
+# %%
+
 
 
