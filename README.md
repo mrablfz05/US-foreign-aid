@@ -99,8 +99,64 @@ Data is sourced from:
 ---
 
 ## 🤝 Contributing
-Pull requests are welcome!  
-For major changes, please open an issue first to discuss your ideas.
+
+Thank you for your interest in contributing to this project! Your help makes this project better and more useful to everyone.
+
+### How to Contribute
+
+1. **Fork the repository**  
+   Click the "Fork" button on the top-right of this GitHub page to create your own copy of the repository.
+
+2. **Clone your fork locally**  
+   ```bash
+   git clone https://github.com/your-username/US-foreign-aid.git
+   cd US-foreign-aid
+
+3. **Create new Branch**  
+   ```bash
+   git checkout -b feature/your-feature-name
+
+4. **Make your changes**
+
+5. **Commit your changes using Conventional Commits standard**
+
+Please format your commit messages according to Conventional Commits to keep history clean and consistent.
+
+**A commit message should look like this:**
+```bash
+
+    <type>[optional scope]: <description>
+
+    [optional body]
+
+    [optional footer(s)]
+
+Where type must be one of:
+
+feat — a new feature
+
+fix — a bug fix
+
+docs — documentation only changes
+
+style — formatting, missing semi colons, etc; no code change
+
+refactor — code change that neither fixes a bug nor adds a feature
+
+perf — code change that improves performance
+
+test — adding missing tests or correcting existing tests
+
+chore — changes to the build process or auxiliary tools and libraries
+
+feat(auth): add JWT token expiration handling
+fix(ui): resolve overflow issue on mobile devices
+docs(readme): update installation instructions
+git push origin feature/your-feature-name
+
+Open a Pull Request
+Provide a clear description of your changes and reference any related issues.
+
 
 ---
 
