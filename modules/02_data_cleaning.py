@@ -756,12 +756,10 @@ def quick_clean_check(df, high_card_thresh=0.9):
     for col in df.columns:
         issues = []
 
-        # null check
         null_pct = df[col].isna().mean()
         if null_pct > 0:
             issues.append(f"NaN: {null_pct:.1%}")
 
-        # dtype check
         if df[col].dtype == "object":
             dtype_note = "categorical"
         elif pd.api.types.is_numeric_dtype(df[col]):
@@ -769,12 +767,10 @@ def quick_clean_check(df, high_card_thresh=0.9):
         else:
             dtype_note = str(df[col].dtype)
 
-        # high cardinality check (برای ستون‌های cat یا object)
         uniq_ratio = df[col].nunique(dropna=True) / n
         if uniq_ratio > high_card_thresh and df[col].dtype == "object":
             issues.append(f"high cardinality ({uniq_ratio:.1%})")
 
-        # result
         if issues:
             status = "⚠️ " + ", ".join(issues)
         else:
@@ -782,12 +778,9 @@ def quick_clean_check(df, high_card_thresh=0.9):
 
         report.append((col, dtype_note, status))
 
-    # ساخت دیتافریم خروجی
     report_df = pd.DataFrame(report, columns=["Column", "Type", "Status"])
     display(report_df)
 
-
-# اجرا
 quick_clean_check(us_foreign)
 
 
