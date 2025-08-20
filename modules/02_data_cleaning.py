@@ -12,22 +12,6 @@ us_foreign = pd.read_parquet("../data/processed/us_foreign_clean.parquet")
 print(us_foreign.columns.tolist())
 
 # %%
-us_foreign["Country ID"].nunique() # 253
-us_foreign["Country Code"].head(3) #AFG
-us_foreign["Country Code"][152000: 152005] # BDG
-us_foreign["Country Code"][1520000: 1520005] # LBR
-us_foreign["Country Code"][3520000: 3520005] # CNA
-
-# %%
-us_foreign["Country Name"].head() #Afghanistan
-us_foreign["Country Name"][450000: 450005] #Colombia
-us_foreign["Country Name"][950000: 950005] #Guinea
-
-# %%
-# Country ID => 4
-# Country Code => AFG
-# Country Name => Afghanistan
-
 df_countries = us_foreign[['Country Code', 'Country Name']].drop_duplicates().reset_index(drop=True)
 df_countries.head()
 
@@ -36,41 +20,10 @@ us_foreign = us_foreign.drop(columns=["Country Name"])
 us_foreign.head(1)
 
 # %%
-us_foreign["Region ID"].head()
-us_foreign["Region Name"].head()
-
-# %%
-us_foreign["Region ID"].unique() # array([4, 2, 3, 5, 6, 1, 7])
-us_foreign["Region Name"].unique()
-
-# %%
-us_foreign["Region Name"].isnull().sum()
-
-# %%
-# All Income columns have null values
-us_foreign["Income Group ID"].unique()
-us_foreign["Income Group Name"].unique()
-us_foreign["Income Group Acronym"].unique()
-
-# %%
-# each column have about 815000 nulls
-us_foreign["Income Group ID"].isnull().sum()
-us_foreign["Income Group Name"].isnull().sum()
-us_foreign["Income Group Acronym"].isnull().sum()
-
-# %%
 us_foreign["Income Group Name"].unique() #Low Income Country, Upper Middle Income Country and ...
 us_foreign = us_foreign.drop(columns=["Income Group Name"])
 us_foreign.head(1)
 
-
-# %%
-us_foreign["Income Group Acronym"].unique()
-
-# %%
-us_foreign["Managing Agency ID"].unique() # 1, 2, 3, 15, 23 and ...
-us_foreign["Managing Agency Name"].unique() #Department of State, Department of Commerce and ...
-us_foreign["Managing Agency Acronym"].unique() # have around 700 null values but 2 other not
 
 # %%
 df_managing_agency_name = us_foreign[['Managing Agency Name']].drop_duplicates().reset_index(drop=True)
@@ -96,89 +49,26 @@ us_foreign = us_foreign.drop(columns=["Managing Sub-agency or Bureau Name"])
 us_foreign.head(5)
 
 # %%
-us_foreign["Implementing Partner Category ID"].unique()
-us_foreign["Implementing Partner Category ID"].isnull().sum()
 us_foreign = us_foreign.dropna(subset=["Implementing Partner Category ID"])
-us_foreign.shape
-
-# %%
-us_foreign["Implementing Partner Category Name"].value_counts()
-us_foreign["Implementing Partner Category Name"].unique()
 
 # %%
 us_foreign = us_foreign.drop(columns=["Implementing Partner Sub-category ID", "Implementing Partner Sub-category Name"])
-us_foreign.shape
 
 # %%
 us_foreign = us_foreign.drop(columns=["Funding Agency Name"])
-us_foreign.shape
 
 # %%
 us_foreign = us_foreign.drop(columns=["Activity ID", "Activity Name"])
-us_foreign.shape
 
 # %%
 us_foreign = us_foreign.drop(columns=["Activity Description"])
-us_foreign.shape
-
-# %%
-us_foreign["Activity Start Date"].unique()
-us_foreign["Activity End Date"].unique()
-
-# %%
-print(us_foreign["Activity Start Date"].isnull().sum()) # about 3,000,000 nulls
-print(us_foreign["Activity End Date"].isnull().sum()) # about 2,700,000 nulls
-
-# %%
-us_foreign["Activity Project Number"].head()
-us_foreign["Managing Sub-agency or Bureau Acronym"].unique()
 
 # %%
 us_foreign = us_foreign.drop(columns=["Activity Project Number"])
 us_foreign.head(5)
 
 # %%
-us_foreign["Transaction Type ID"].value_counts() # 2, 3
-us_foreign["Transaction Type Name"].value_counts() #Disbursements, Obligations
-us_foreign["Transaction Date"].value_counts()
-
-# %%
-us_foreign["Transaction Date"].isnull().sum() # about 2,800,000
-us_foreign["Transaction Type ID"].isnull().sum() # No nulls
-us_foreign["Transaction Type Name"].isnull().sum() # No nulls
-
-# %%
-us_foreign["Current Dollar Amount"].unique() # shape(680,000)
-us_foreign["Constant Dollar Amount"].unique() # shape(780,000)
-
-# %%
-us_foreign["Current Dollar Amount"].isnull().sum()
-us_foreign["Constant Dollar Amount"].isnull().sum()
-
-# %%
-us_foreign["Constant Dollar Amount"][780000: 780010]
-
-# %%
-us_foreign["Current Dollar Amount"][780000: 780010]
-
-# %%
-us_foreign["Current Dollar Amount"].describe()
-us_foreign["Constant Dollar Amount"].describe()
-
-# %%
-us_foreign["aid_type_id"].unique()
-us_foreign["aid_type_name"].unique()
-
-# %%
-us_foreign["Submission ID"].unique()
-us_foreign["submission_activity_id"].unique()
-
-# %%
-us_foreign.shape # (3826960, 45)
 print(us_foreign.columns.tolist())
-
-# %%
-us_foreign["activity_budget_amount"].unique()
 
 # %%
 # I converted all dtypes from 64 fromat to better one to handle memory error(ofcourse in my local machine and maby your machine is better that main).
@@ -334,63 +224,6 @@ us_foreign["Funding Agency Acronym"] = us_foreign["Funding Agency Acronym"].fill
 us_foreign["Fiscal Year"] = pd.to_numeric(us_foreign["Fiscal Year"], errors="coerce").astype("Int64")
 
 # %%
-def inspect_dataframe(df, show_top=80):
-    total_mem = df.memory_usage(deep=True).sum() / 1024**2
-    print(f"Rows: {len(df):,}    Columns: {df.shape[1]}    Memory (deep): {total_mem:.2f} MB\n")
-
-    rows = len(df)
-    records = []
-    for col in df.columns:
-        s = df[col]
-        dtype = s.dtype
-        nonnull = s.notna().sum()
-        null_pct = 100 * (1 - nonnull/rows)
-        nunique = s.nunique(dropna=True)
-        uniq_ratio = nunique / rows
-        avg_len = np.nan
-        if s.dtype == 'object':
-            avg_len = s.dropna().astype(str).str.len().mean()
-        records.append((col, str(dtype), nonnull, f"{null_pct:.2f}%", nunique, f"{uniq_ratio:.4f}", avg_len))
-
-    stats = pd.DataFrame(records, columns=[
-        "column", "dtype", "non_null_count", "null_percent", "nunique", "unique_ratio", "avg_str_len_if_obj"
-    ])
-    stats = stats.sort_values(by="null_percent", ascending=True)
-    pd.set_option('display.max_rows', show_top)
-    display(stats)
-    pd.reset_option('display.max_rows')
-    return stats
-
-
-
-# %%
-stats = inspect_dataframe(us_foreign)
-
-# %%
-def suggest_drop_columns(df, null_thresh=0.75, long_text_len=200, high_card_ratio=0.9):
-    candidates = []
-    n = len(df)
-    for col in df.columns:
-        null_pct = df[col].isna().mean()
-        if null_pct >= null_thresh:
-            candidates.append((col, 'high_null', null_pct))
-            continue
-        if df[col].dtype == 'object':
-            avg_len = df[col].dropna().astype(str).str.len().mean()
-            nuniq = df[col].nunique(dropna=True)
-            uniq_ratio = nuniq / n
-            if avg_len is not None and avg_len > long_text_len:
-                candidates.append((col, 'long_text', avg_len))
-            elif uniq_ratio > high_card_ratio:
-                candidates.append((col, 'high_cardinality', uniq_ratio))
-    cand_df = pd.DataFrame(candidates, columns=["column","reason","value"]).sort_values("reason")
-    display(cand_df)
-    return cand_df
-
-suggest_drop_columns(us_foreign, null_thresh=0.75)
-
-
-# %%
 # -----------------------------
 # Step: Mid/High Null Imputation using LightGBM
 # -----------------------------
@@ -399,8 +232,6 @@ suggest_drop_columns(us_foreign, null_thresh=0.75)
 import re, gc, warnings
 from lightgbm import LGBMClassifier, LGBMRegressor
 from tqdm import tqdm
-import pandas as pd
-import numpy as np
 
 warnings.filterwarnings("ignore")
 RNG = 42
@@ -429,9 +260,8 @@ GBM_REG_KW = dict(
 MISSING_RATE_MODEL_THRESHOLD = 0.01
 MAX_TRAIN_ROWS = 1_000_000
 
-
 # %%
-MEANINGFUL_REGEX = re.compile(r'(?i)(name|acronym|code|date)')
+MEANINGFUL_REGEX = re.compile(r'(?i)(name|acronym|code|id|date)')
 
 all_cols = us_foreign.columns.tolist()
 meaningful_cols = [c for c in all_cols if MEANINGFUL_REGEX.search(c)]
@@ -445,9 +275,7 @@ for c in us_foreign.columns:
         us_foreign[c] = us_foreign[c].astype('float32')
     elif pd.api.types.is_integer_dtype(dt) and us_foreign[c].isna().any():
         us_foreign[c] = us_foreign[c].astype('float32')
-
 gc.collect()
-
 
 # %%
 encoders = {}
@@ -470,10 +298,9 @@ for col in us_foreign.columns:
 
 gc.collect()
 
-
 # %%
 missing_mask = us_foreign.isna()
-target_cols = [c for c in all_cols if missing_mask[c].any()]
+target_cols = [c for c in all_cols if missing_mask[c].any() and missing_mask[c].mean() < 1.0]
 
 
 # %%
@@ -496,7 +323,6 @@ def _downsample_idx(mask, max_rows):
     new_mask = np.zeros_like(mask, dtype=bool)
     new_mask[keep_idx] = True
     return new_mask
-
 
 # %%
 def impute_column_with_gbm(df: pd.DataFrame, col: str):
@@ -539,7 +365,6 @@ def impute_column_with_gbm(df: pd.DataFrame, col: str):
     gc.collect()
     return test_idx.sum()
 
-
 # %%
 imputed_counts = {}
 for col in tqdm(target_cols, desc="Imputing columns"):
@@ -550,19 +375,22 @@ gc.collect()
 
 # %%
 for col in meaningful_cols:
-    mask = meaningful_backup[col].notna()
-    us_foreign.loc[mask, col] = meaningful_backup.loc[mask, col]
+    if col in meaningful_backup.columns:
+        mask = meaningful_backup[col].notna()
+        us_foreign.loc[mask, col] = meaningful_backup.loc[mask, col]
 
 if "Country Code" in meaningful_backup.columns:
     mask = meaningful_backup["Country Code"].notna()
     us_foreign.loc[mask, "Country Code"] = meaningful_backup.loc[mask, "Country Code"]
 
 if "Income Group ID" in us_foreign.columns and "Income Group Acronym" in us_foreign.columns:
-    mapping = dict(zip(us_foreign["Income Group ID"], meaningful_backup["Income Group Acronym"]))
+    mapping_df = meaningful_backup[["Income Group ID", "Income Group Acronym"]].drop_duplicates()
+    mapping = dict(zip(mapping_df["Income Group ID"], mapping_df["Income Group Acronym"]))
     us_foreign["Income Group Acronym"] = us_foreign["Income Group ID"].map(mapping).fillna(us_foreign["Income Group Acronym"])
 
 if "Managing Sub-agency or Bureau ID" in us_foreign.columns and "Managing Sub-agency or Bureau Acronym" in us_foreign.columns:
-    mapping = dict(zip(us_foreign["Managing Sub-agency or Bureau ID"], meaningful_backup["Managing Sub-agency or Bureau Acronym"]))
+    mapping_df = meaningful_backup[["Managing Sub-agency or Bureau ID", "Managing Sub-agency or Bureau Acronym"]].drop_duplicates()
+    mapping = dict(zip(mapping_df["Managing Sub-agency or Bureau ID"], mapping_df["Managing Sub-agency or Bureau Acronym"]))
     us_foreign["Managing Sub-agency or Bureau Acronym"] = us_foreign["Managing Sub-agency or Bureau ID"].map(mapping).fillna(us_foreign["Managing Sub-agency or Bureau Acronym"])
 
 date_cols = ["Activity Start Date", "Activity End Date", "Transaction Date"]
@@ -579,47 +407,12 @@ print("✅ Final cleanup done!")
 
 
 # %%
-check_cols = [
-    "Country Code", 
-    "Income Group Acronym", 
-    "Managing Sub-agency or Bureau Acronym",
-    "Activity Start Date",
-    "Activity End Date",
-    "Transaction Date"
-]
+for col in ["Activity Start Date", "Activity End Date"]:
+    if col in us_foreign.columns:
+        us_foreign[col] = pd.to_datetime(us_foreign[col], errors='coerce').dt.date
 
-print("✅ Check 10 lines of important cols:")
-display(us_foreign[check_cols].head(10))
+print("✅ ready format: (YYYY-MM-DD).")
 
-print("\n✅ Check Dtype:")
-for col in check_cols:
-    print(f"{col}: {us_foreign[col].dtype}")
-
-
-# %%
-from pandas.api.types import is_categorical_dtype
-
-def check_invalid_values(df: pd.DataFrame):
-    issues = {}
-    
-    for col in df.columns:
-        if is_categorical_dtype(df[col]):
-            invalid = df[col].apply(lambda x: isinstance(x, (int, float)) and not pd.isna(x))
-            if invalid.any():
-                issues[col] = df[col][invalid].unique().tolist()
-        elif "date" in col.lower():
-            invalid = df[col].apply(lambda x: isinstance(x, (int, float)) or not re.match(r'\d{2}[A-Z]{3}\d{4}', str(x)))
-            if invalid.any():
-                issues[col] = df[col][invalid].unique().tolist()
-    
-    if not issues:
-        print("✅ No Not Allowed Value!")
-    else:
-        print("⚠️ Find Not Allowed Value:")
-        for col, vals in issues.items():
-            print(f"{col}: {vals}")
-
-check_invalid_values(us_foreign)
 
 
 # %%
@@ -627,5 +420,375 @@ check_invalid_values(us_foreign)
 null_percentage = us_foreign.isnull().sum() * 100 / len(us_foreign)
 null_percentage_formatted = null_percentage.apply(lambda x: f"{x:.2f}%")
 null_percentage_formatted
+
+# %%
+print("🔎 Dataset validation checks...\n")
+
+expected_cols = [
+    "Country ID", "Country Code", "Region ID", "Region Name",
+    "Income Group ID", "Income Group Acronym",
+    "Managing Agency ID", "Managing Agency Acronym",
+    "Managing Sub-agency or Bureau ID", "Managing Sub-agency or Bureau Acronym",
+    "Activity Start Date", "Activity End Date", "Transaction Date"
+]
+missing_cols = [c for c in expected_cols if c not in us_foreign.columns]
+if missing_cols:
+    print(f"❌ Missing columns: {missing_cols}")
+else:
+    print("✅ All expected columns are present.")
+
+id_cols = [c for c in us_foreign.columns if "ID" in c]
+for col in id_cols:
+    if pd.api.types.is_numeric_dtype(us_foreign[col]):
+        print(f"✅ {col} is numeric.")
+    else:
+        print(f"⚠️ {col} is NOT numeric (dtype={us_foreign[col].dtype}).")
+
+acr_cols = [c for c in us_foreign.columns if "Acronym" in c]
+for col in acr_cols:
+    sample = us_foreign[col].dropna().astype(str).head(5).tolist()
+    print(f"🔹 {col} sample values:", sample)
+    if us_foreign[col].dtype in ["object", "category"]:
+        print(f"✅ {col} looks categorical.")
+    else:
+        print(f"⚠️ {col} may not be categorical (dtype={us_foreign[col].dtype}).")
+
+date_cols = ["Activity Start Date", "Activity End Date", "Transaction Date"]
+for col in date_cols:
+    if col in us_foreign.columns:
+        try:
+            pd.to_datetime(us_foreign[col].dropna().sample(5), errors="raise")
+            print(f"✅ {col} contains valid date strings.")
+        except Exception as e:
+            print(f"⚠️ {col} may have invalid values:", str(e))
+
+imputed_cols_left = [c for c in us_foreign.columns if "__imputed" in c]
+if imputed_cols_left:
+    print("❌ __imputed columns still present:", imputed_cols_left)
+else:
+    print("✅ No __imputed columns remain.")
+
+null_rate = us_foreign.isna().mean().sort_values(ascending=False).head(10)
+print("\n📊 Top 10 columns with most missing values:")
+print(null_rate)
+
+print("\n✅ Validation finished.")
+
+
+# %%
+us_foreign.head()
+
+# %%
+us_foreign["Country Code"] = us_foreign["Country Code"].astype(str).str.replace(r'[^A-Za-z]', '', regex=True)
+us_foreign = us_foreign[us_foreign["Country Code"] != ""].copy()
+
+# %%
+print(us_foreign["Country ID"].apply(lambda x: isinstance(x, int)).all())
+
+# %%
+print(us_foreign[["Activity Start Date", "Activity End Date"]].dtypes)
+
+# %%
+print(us_foreign[["Activity Start Date", "Activity End Date"]].isna().sum())
+
+# %%
+us_foreign["Activity Start Date"] = pd.to_datetime(us_foreign["Activity Start Date"], errors="coerce")
+us_foreign["Activity End Date"] = pd.to_datetime(us_foreign["Activity End Date"], errors="coerce")
+
+start_year = 1946
+end_year = 2025
+
+out_of_range_start = us_foreign[(us_foreign["Activity Start Date"].dt.year < start_year) |
+    (us_foreign["Activity Start Date"].dt.year > end_year)]
+out_of_range_end = us_foreign[(us_foreign["Activity End Date"].dt.year < start_year) |
+    (us_foreign["Activity End Date"].dt.year > end_year)]
+
+wrong_order = us_foreign[us_foreign["Activity Start Date"] > us_foreign["Activity End Date"]]
+
+print("out of Activity Start Date:", len(out_of_range_start))
+print("out of Activity End Date:", len(out_of_range_end))
+print("Start after End:", len(wrong_order))
+
+
+# %%
+from datetime import datetime
+
+us_foreign["Activity Start Date"] = pd.to_datetime(us_foreign["Activity Start Date"], errors="coerce")
+us_foreign["Activity End Date"] = pd.to_datetime(us_foreign["Activity End Date"], errors="coerce")
+
+min_year = 1946
+max_year = 2025
+
+out_of_range_end = us_foreign[
+    (us_foreign["Activity End Date"].dt.year < min_year) |
+    (us_foreign["Activity End Date"].dt.year > max_year)
+]
+print(f"out of End Date: {len(out_of_range_end)}")
+
+start_after_end = us_foreign[
+    us_foreign["Activity Start Date"] > us_foreign["Activity End Date"]
+]
+print(f"start after end: {len(start_after_end)}")
+
+us_foreign.loc[out_of_range_end.index, "Activity End Date"] = \
+    us_foreign.loc[out_of_range_end.index, "Activity Start Date"] + pd.Timedelta(days=1)
+
+us_foreign.loc[start_after_end.index, "Activity End Date"] = \
+    us_foreign.loc[start_after_end.index, "Activity Start Date"] + pd.Timedelta(days=1)
+
+print("✅")
+
+
+# %%
+import re
+
+pattern = re.compile(r'^[A-Z]{3,4}$')
+
+invalid_country_code = us_foreign[
+    us_foreign['Country Code'].notna() & 
+    (~us_foreign['Country Code'].astype(str).str.match(pattern))
+]
+
+# Report
+print("Invalid Country Code count:", len(invalid_country_code))
+if not invalid_country_code.empty:
+    print("Sample invalid values:\n", invalid_country_code['Country Code'].head())
+
+us_foreign = us_foreign.drop(invalid_country_code.index).reset_index(drop=True)
+print("✅ Cleaned Country Code. Remaining rows:", len(us_foreign))
+
+
+# %%
+us_foreign["Income Group ID"] = us_foreign["Income Group ID"].astype("int8")
+
+# %%
+valid_acronyms = {"LIC", "LMIC", "UMIC", "HIC"}
+
+invalid_mask = ~us_foreign["Income Group Acronym"].isin(valid_acronyms)
+invalid_rows = us_foreign[invalid_mask & us_foreign["Income Group Acronym"].notna()]
+
+print("Invalid Income Group Acronym count:", len(invalid_rows))
+if not invalid_rows.empty:
+    print("Sample invalid values:\n", invalid_rows["Income Group Acronym"].head())
+
+# Mapping from ID to Acronym
+id_to_acronym = {1: "LIC", 2: "LMIC", 3: "UMIC", 4: "HIC"}
+
+us_foreign.loc[invalid_mask, "Income Group Acronym"] = (
+    us_foreign.loc[invalid_mask, "Income Group ID"].map(id_to_acronym)
+)
+
+final_invalid_mask = ~us_foreign["Income Group Acronym"].isin(valid_acronyms)
+final_invalid_rows = us_foreign[final_invalid_mask & us_foreign["Income Group Acronym"].notna()]
+
+print("Rows dropped after repair:", len(final_invalid_rows))
+
+us_foreign = us_foreign.drop(final_invalid_rows.index).reset_index(drop=True)
+
+print("✅ Cleaned Income Group Acronym. Value counts:")
+print(us_foreign["Income Group Acronym"].value_counts())
+
+
+# %%
+us_foreign["Managing Agency ID"] = us_foreign["Managing Agency ID"].astype("int8")
+
+# %%
+col = "Managing Agency Acronym"
+
+# Mask for invalids: NaN or not a string
+invalid_mask = us_foreign[col].isna() | (~us_foreign[col].apply(lambda x: isinstance(x, str)))
+
+# Extract invalid rows
+invalid_rows = us_foreign[invalid_mask]
+
+print(f"Invalid {col} count:", len(invalid_rows))
+if not invalid_rows.empty:
+    print("Sample invalid values:\n", invalid_rows[col].head())
+
+# Drop invalids
+us_foreign = us_foreign[~invalid_mask].reset_index(drop=True)
+
+print(f"✅ Cleaned {col}. Unique valid values now:")
+print(us_foreign[col].unique()[:20])  # show first 20
+print("dtype:", us_foreign[col].dtype)
+
+# %%
+us_foreign.shape
+
+# %%
+us_foreign["Implementing Partner Category ID"] = us_foreign["Implementing Partner Category ID"].astype("int8")
+
+# %%
+invalid_values = us_foreign[~us_foreign["Funding Agency Acronym"].apply(lambda x: isinstance(x, str))]["Funding Agency Acronym"]
+
+print("Count of invalid values:", len(invalid_values))
+print("Sample of invalid values:", invalid_values.head())
+
+us_foreign = us_foreign[us_foreign["Funding Agency Acronym"].apply(lambda x: isinstance(x, str))]
+print("Remaining unique values:", us_foreign["Funding Agency Acronym"].unique())
+
+# %%
+invalid_count = us_foreign[~us_foreign["Transaction Date"].apply(lambda x: isinstance(x, str))].shape[0]
+
+print("Number of invalid Transaction Date rows:", invalid_count)
+
+# %%
+mask_numeric = us_foreign['Transaction Date'].apply(lambda x: isinstance(x, (int, float)))
+
+us_foreign.loc[mask_numeric, 'Transaction Date'] = (
+    '01JAN' + (np.floor(us_foreign.loc[mask_numeric, 'Transaction Date']) + 2000).astype(int).astype(str)
+)
+
+us_foreign['Transaction Date'] = pd.to_datetime(
+    us_foreign['Transaction Date'], format='%d%b%Y', errors='coerce'
+)
+
+print(us_foreign['Transaction Date'].head(20))
+
+
+# %%
+total_rows = len(us_foreign)
+print(f"Total rows before cleaning: {total_rows}")
+
+temp_dates = pd.to_datetime(us_foreign['Transaction Date'], format='%d%b%Y', errors='coerce')
+
+invalid_count = temp_dates.isna().sum()
+print(f"Number of invalid Transaction Date rows: {invalid_count}")
+
+print("Sample invalid Transaction Date values:")
+print(us_foreign.loc[temp_dates.isna(), 'Transaction Date'].head(10))
+
+us_foreign = us_foreign.loc[~temp_dates.isna()].copy()
+
+after_delete_rows = len(us_foreign)
+deleted_count = total_rows - after_delete_rows
+print(f"Number of deleted rows: {deleted_count}")
+print(f"Total rows after deletion: {after_delete_rows}")
+
+us_foreign['Transaction Date'] = temp_dates[~temp_dates.isna()].dt.strftime('%d%b%Y')
+
+edited_count = after_delete_rows
+print(f"Number of rows successfully edited/formatted: {edited_count}")
+
+print("Sample Transaction Date after cleaning:")
+print(us_foreign['Transaction Date'].head(10))
+
+
+# %%
+pd.set_option("display.float_format", "{:,.0f}".format)
+initial_rows = len(us_foreign)
+col = "activity_budget_amount"
+
+invalid_mask = pd.to_numeric(us_foreign[col], errors='coerce').isna()
+invalid_count = invalid_mask.sum()
+
+if invalid_count > 0:
+    print(f"[INVALID] Found {invalid_count} invalid values in '{col}'.")
+    print("Sample invalid values:", us_foreign.loc[invalid_mask, col].unique()[:5])
+    us_foreign = us_foreign.loc[~invalid_mask]
+else:
+    print(f"[OK] No invalid values in '{col}'.")
+
+us_foreign[col] = pd.to_numeric(us_foreign[col], errors='coerce')
+
+negative_mask = us_foreign[col] < 0
+negative_count = negative_mask.sum()
+
+if negative_count > 0:
+    print(f"[NEGATIVE] Found {negative_count} negative values in '{col}'.")
+    print("Sample negative values:", us_foreign.loc[negative_mask, col].unique()[:5])
+    us_foreign = us_foreign.loc[~negative_mask]
+else:
+    print(f"[OK] No negative values in '{col}'.")
+
+if (us_foreign[col] % 1 == 0).all():
+    us_foreign[col] = us_foreign[col].astype("Int64")
+    print(f"[INFO] Converted '{col}' to Int64 for efficiency.")
+else:
+    print(f"[INFO] Column '{col}' kept as float64 (has decimals).")
+
+final_rows = len(us_foreign)
+dropped_rows = initial_rows - final_rows
+
+print(f"\n[SUMMARY] Cleaned column: '{col}'")
+print(f" - Initial rows: {initial_rows}")
+print(f" - Dropped rows: {dropped_rows}")
+print(f" - Remaining rows: {final_rows}")
+
+print("Sample cleaned values:", us_foreign[col].head(10).tolist())
+
+# %%
+initial_rows = len(us_foreign)
+col = "Managing Sub-agency or Bureau Acronym"
+
+invalid_mask = ~us_foreign[col].apply(lambda x: isinstance(x, str))
+invalid_count = invalid_mask.sum()
+
+if invalid_count > 0:
+    print(f"[INVALID] Found {invalid_count} invalid values in '{col}'.")
+    print("Sample invalid values:", us_foreign.loc[invalid_mask, col].unique()[:5])
+    us_foreign = us_foreign.loc[~invalid_mask]
+else:
+    print(f"[OK] No invalid values in '{col}'.")
+
+nan_mask = us_foreign[col].isna()
+nan_count = nan_mask.sum()
+if nan_count > 0:
+    print(f"[NaN] Found {nan_count} NaN values in '{col}'. Deleting them.")
+    us_foreign = us_foreign.loc[~nan_mask]
+
+final_rows = len(us_foreign)
+dropped_rows = initial_rows - final_rows
+
+print(f"\n[SUMMARY] Cleaned column: '{col}'")
+print(f" - Initial rows: {initial_rows}")
+print(f" - Dropped rows: {dropped_rows}")
+print(f" - Remaining rows: {final_rows}")
+
+print("Sample cleaned values:", us_foreign[col].unique()[:10])
+
+
+# %%
+def quick_clean_check(df, high_card_thresh=0.9):
+    n = len(df)
+    report = []
+
+    for col in df.columns:
+        issues = []
+
+        # null check
+        null_pct = df[col].isna().mean()
+        if null_pct > 0:
+            issues.append(f"NaN: {null_pct:.1%}")
+
+        # dtype check
+        if df[col].dtype == "object":
+            dtype_note = "categorical"
+        elif pd.api.types.is_numeric_dtype(df[col]):
+            dtype_note = "numeric"
+        else:
+            dtype_note = str(df[col].dtype)
+
+        # high cardinality check (برای ستون‌های cat یا object)
+        uniq_ratio = df[col].nunique(dropna=True) / n
+        if uniq_ratio > high_card_thresh and df[col].dtype == "object":
+            issues.append(f"high cardinality ({uniq_ratio:.1%})")
+
+        # result
+        if issues:
+            status = "⚠️ " + ", ".join(issues)
+        else:
+            status = "✅ clean"
+
+        report.append((col, dtype_note, status))
+
+    # ساخت دیتافریم خروجی
+    report_df = pd.DataFrame(report, columns=["Column", "Type", "Status"])
+    display(report_df)
+
+
+# اجرا
+quick_clean_check(us_foreign)
+
 
 
